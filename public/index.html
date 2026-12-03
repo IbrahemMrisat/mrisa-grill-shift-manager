@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mrisa Grill</title>
+<script src="config.js"></script>
+<style>
+:root{--primary:#D4502D;--primary-dark:#A83825;--dark:#2C3E50;--light:#ECF0F1;--border:#BDC3C7;--success:#27AE60;--warning:#F39C12;--done:#8E44AD;--muted:#7F8C8D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,'Segoe UI',Arial,sans-serif;background:#f4f1ee;color:var(--dark);min-height:100vh;padding:10px}
+.wrap{max-width:1500px;margin:0 auto}
+header{background:#111;color:#fff;border-radius:10px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:64px;height:64px;border-radius:50%;background:#fff}
+.brand h1{font-size:22px}
+.brand small{color:#bbb}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;border:none;border-radius:6px;padding:9px 14px;cursor:pointer;font-weight:700;color:#fff;background:#555}
+.b-primary{background:var(--primary)}
+.b-success{background:var(--success)}
+.b-warning{background:var(--warning);color:#222}
+.b-done{background:var(--done)}
+.b-dark{background:#555}
+.b-light{background:#fff;color:var(--dark);border:1px solid var(--border)}
+.sus{background:#E74C3C!important;color:#fff!important;border-color:#E74C3C!important}
+.small{padding:6px 10px;font-size:13px}
+.lang button{background:#333}
+.lang button.on{background:var(--primary)}
+nav button{background:#333}
+nav button.on{background:var(--primary)}
+.section{display:none;margin-top:14px}
+.section.on{display:block}
+.card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--primary)}
+.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.order{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);border-inline-start:6px solid var(--primary);display:flex;flex-direction:column}
+.order.preparing{border-color:var(--warning)}
+.order.ready{border-color:var(--success)}
+.order.completed{border-color:var(--done)}
+.order.suspended{border-color:var(--muted)}
+.oh{background:var(--light);padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.oh b{color:var(--primary);font-size:18px}
+.ob{padding:6px 12px;flex:1}
+.ob .it{padding:6px 0;border-bottom:1px solid #eee}
+.ex{color:#A04000;font-size:12px}
+.of{padding:10px 12px;background:var(--light);display:grid;gap:8px}
+.sbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sbtns button{background:#fff;color:var(--dark);border:1px solid var(--border);font-size:13px}
+.sbtns button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.total{font-size:20px;font-weight:700;color:var(--primary);margin:10px 0}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:9px;border-bottom:1px solid #eee;text-align:start;font-size:14px;vertical-align:middle}
+th{background:var(--primary);color:#fff}
+.out td{opacity:.5;text-decoration:line-through}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--border);border-radius:6px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto}
+label{display:block;font-weight:700;margin:10px 0 4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.subs{background:var(--light);border-radius:6px;padding:8px 12px;margin-top:8px}
+.subs label{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}
+.draft{background:var(--light);border-radius:6px;padding:10px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:100}
+.modal.on{display:flex}
+.box{background:#fff;border-radius:10px;padding:20px;width:min(520px,92vw);max-height:90vh;overflow:auto}
+.box h2{margin-bottom:10px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <img src="logo.jpg" alt="Mrisa Grill">
+    <div><h1>Mrisa Grill</h1><small data-i18n="tagline"></small></div>
+  </div>
+  <div class="row lang">
+    <button id="lang-ar" onclick="setLang('ar')">العربية</button>
+    <button id="lang-he" onclick="setLang('he')">עברית</button>
+  </div>
+  <nav class="row">
+    <button id="nav-queue" class="on" onclick="show('queue')" data-i18n="queue"></button>
+    <button id="nav-create" onclick="show('create')" data-i18n="create"></button>
+    <button id="nav-menu" onclick="show('menu')" data-i18n="menu"></button>
+  </nav>
+</header>
+
+<!-- QUEUE -->
+<section id="queue" class="section on">
+  <div class="stats">
+    <div class="stat"><b id="s-total">0</b><span data-i18n="sTotal"></span></div>
+    <div class="stat"><b id="s-prep">0</b><span data-i18n="preparing"></span></div>
+    <div class="stat"><b id="s-ready">0</b><span data-i18n="ready"></span></div>
+    <div class="stat"><b id="s-done">0</b><span data-i18n="sDone"></span></div>
+    <div class="stat"><b id="s-shift">0</b><span data-i18n="sShift"></span></div>
+  </div>
+  <div class="tabs">
+    <button id="tab-active" class="b-primary" onclick="setTab('active')" data-i18n="active"></button>
+    <button id="tab-completed" class="b-light" onclick="setTab('completed')" data-i18n="completed"></button>
+    <button id="tab-suspended" class="b-light" onclick="setTab('suspended')" data-i18n="suspended"></button>
+    <button class="b-done" style="margin-inline-start:auto" onclick="askEndShift()" data-i18n="endShift"></button>
+  </div>
+  <div class="row" style="margin-bottom:10px"><button class="b-light small" onclick="exportJson()" data-i18n="exportOrders"></button></div>
+  <div id="list" class="grid"></div>
+</section>
+
+<!-- CREATE ORDER -->
+<section id="create" class="section">
+  <div class="card">
+    <label data-i18n="customer"></label>
+    <input id="cust" data-ph="customerPh">
+    <label data-i18n="pick"></label>
+    <select id="pick" onchange="onPick()"></select>
+    <div id="subBox" class="subs hide"></div>
+    <div class="row" style="margin-top:10px"><button class="b-primary" onclick="addDraft()" data-i18n="addItem"></button></div>
+    <h3 style="margin-top:18px" data-i18n="itemsInOrder"></h3>
+    <div id="draft"></div>
+    <div class="total"><span data-i18n="sum"></span>: <span id="draftTotal">0 ₪</span></div>
+    <div class="row">
+      <button class="b-success" onclick="askSaveOrder()" data-i18n="saveOrder"></button>
+      <button class="b-dark" onclick="askClearDraft()" data-i18n="clearOrder"></button>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="section">
+  <div class="card">
+    <div class="row">
+      <button class="b-light small" onclick="document.getElementById('file').click()" data-i18n="importCsv"></button>
+      <input type="file" id="file" accept=".csv,text/csv" class="hide" onchange="onFile(event)">
+      <button class="b-light small" onclick="exportMenu()" data-i18n="exportCsv"></button>
+      <button class="b-light small" onclick="templateCsv()" data-i18n="template"></button>
+    </div>
+    <h3 style="margin-top:14px" data-i18n="addTitle"></h3>
+    <div class="form">
+      <div><label data-i18n="fName"></label><input id="mName"></div>
+      <div><label data-i18n="fType"></label>
+        <select id="mType"><option value="main" data-i18n="main"></option><option value="sub" data-i18n="sub"></option></select></div>
+      <div><label data-i18n="fPrice"></label><input id="mPrice" type="number" min="0" step="0.5" value="0"></div>
+      <div><label data-i18n="fCat"></label><input id="mCat"></div>
+      <div><label data-i18n="fQty"></label><input id="mQty" type="number" min="0" value="50"></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="b-primary" onclick="askAddMenu()" data-i18n="addMenu"></button></div>
+    <table>
+      <thead><tr>
+        <th data-i18n="thName"></th><th data-i18n="thType"></th><th data-i18n="thPrice"></th>
+        <th data-i18n="thCat"></th><th data-i18n="thQty"></th><th data-i18n="thAct"></th>
+      </tr></thead>
+      <tbody id="mrows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- EDIT ITEM -->
+<div id="edit" class="modal"><div class="box">
+  <h2 data-i18n="edit"></h2>
+  <div class="form">
+    <div><label data-i18n="fName"></label><input id="eName"></div>
+    <div><label data-i18n="fPrice"></label><input id="ePrice" type="number" min="0" step="0.5"></div>
+    <div><label data-i18n="fCat"></label><input id="eCat"></div>
+    <div><label data-i18n="fQty"></label><input id="eQty" type="number" min="0"></div>
+  </div>
+  <div id="eSubs" class="subs"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="b-primary" onclick="askSaveEdit()" data-i18n="save"></button>
+    <button class="b-light" onclick="closeModal('edit')" data-i18n="cancel"></button>
+  </div>
+</div></div>
+
+<!-- END SHIFT -->
+<div id="shift" class="modal"><div class="box">
+  <h2 data-i18n="shiftTitle"></h2>
+  <div id="shiftBody"></div>
+</div></div>
+
+<!-- CONFIRM (kept last so it sits on top) -->
+<div id="confirm" class="modal"><div class="box">
+  <p id="cMsg" style="font-size:17px;margin-bottom:16px"></p>
+  <div class="row">
+    <button class="b-success" onclick="yes()" data-i18n="yes"></button>
+    <button class="b-light" onclick="cancelAsk()" data-i18n="no"></button>
+  </div>
+</div></div>
+
+</div>
+
+<script>
+const CFG = window.APP_CONFIG || {};
+const KEY = { menu: 'mrisa_menu', orders: 'mrisa_orders', counter: 'mrisa_counter', closed: 'mrisa_closed_shifts' };
+const SHIFT_START = 18, SHIFT_END = 1;           // shift runs 18:00 -> 01:00
+const STATUSES = ['created', 'preparing', 'ready'];
+
+const T = {
+ar: {
+ tagline:'ستيك وشواء', queue:'الطلبات', create:'طلب جديد', menu:'القائمة',
+ sTotal:'طلبات مفتوحة', preparing:'قيد التحضير', ready:'جاهز', sDone:'مكتملة في المنوبة', sShift:'مبيعات المنوبة',
+ active:'نشط', completed:'مكتمل', suspended:'معلّق', endShift:'إنهاء المنوبة', exportOrders:'تصدير الطلبات (JSON)',
+ customer:'اسم العميل', customerPh:'اختياري', pick:'اختر صنفًا من القائمة', pickPh:'اختر صنفًا',
+ extras:'الإضافات (الكل مفعّل افتراضيًا — ألغِ التحديد للاستثناء)', addItem:'إضافة إلى الطلب',
+ itemsInOrder:'عناصر الطلب', emptyDraft:'لم تتم إضافة أصناف بعد', sum:'المجموع', saveOrder:'حفظ الطلب', clearOrder:'مسح',
+ importCsv:'استيراد من Excel/CSV', exportCsv:'تصدير القائمة', template:'تحميل قالب', addTitle:'إضافة صنف جديد',
+ fName:'الاسم', fType:'النوع', fPrice:'السعر', fCat:'الفئة', fQty:'الكمية', addMenu:'إضافة إلى القائمة',
+ thName:'الاسم', thType:'النوع', thPrice:'السعر', thCat:'الفئة', thQty:'الكمية', thAct:'الإجراءات',
+ main:'وجبة', sub:'إضافة', yes:'نعم', no:'لا', cancel:'إلغاء', save:'حفظ', edit:'تعديل',
+ linked:'الإضافات المرتبطة بهذه الوجبة', out:'نفد', del:'حذف', remove:'إزالة', restore:'استعادة إلى الطابور',
+ delivered:'تم التسليم', suspend:'تعليق', without:'بدون', empty:'لا توجد طلبات',
+ created:'جديد',
+ sureStatus:'هل تريد تغيير الحالة إلى', sureDelivered:'هل تم تسليم الطلب للعميل؟',
+ sureSuspend:'هل أنت متأكد من تعليق هذا الطلب (ألغاه العميل)؟', sureRestore:'هل تريد إعادة الطلب إلى آخر الطابور؟',
+ sureDelete:'هل أنت متأكد من الحذف النهائي؟', sureOut:'هل أنت متأكد أن هذا الصنف نفد من المخزون؟',
+ sureSave:'هل تريد حفظ الطلب؟', sureClear:'هل تريد مسح الطلب الحالي؟', sureRemoveDraft:'هل تريد إزالة هذا الصنف من الطلب؟',
+ sureAddMenu:'هل تريد إضافة هذا الصنف إلى القائمة؟', sureEditSave:'هل تريد حفظ التعديلات؟',
+ sureImport:'هل تريد الاستيراد؟ الأصناف الموجودة بنفس الاسم ستُحدَّث.', sureEndShift:'هل أنت متأكد أنك أنهيت المنوبة؟',
+ sureSend:'هل تريد إرسال تقرير المنوبة إلى جدول البيانات؟', needName:'أدخل اسم الصنف',
+ shiftTitle:'تقرير المنوبة', shiftFrom:'من', shiftTo:'إلى', orders:'عدد الطلبات المكتملة', shiftTotal:'إجمالي المنوبة',
+ notes:'ملاحظات (اختياري)', sendSheet:'إرسال إلى جدول البيانات', csvBackup:'نسخة CSV احتياطية',
+ alreadySent:'تم إرسال هذه المنوبة سابقًا — تأكد قبل الإرسال مرة أخرى.', sending:'جارٍ الإرسال...',
+ sent:'تم الإرسال بنجاح. الإجمالي', sendFailed:'فشل الإرسال', notConfigured:'الخادم غير مُعدّ بعد. استخدم النسخة الاحتياطية.'
+},
+he: {
+ tagline:'סטייק ובארבקיו', queue:'הזמנות', create:'הזמנה חדשה', menu:'תפריט',
+ sTotal:'הזמנות פתוחות', preparing:'בהכנה', ready:'מוכן', sDone:'הושלמו במשמרה', sShift:'מכירות המשמרה',
+ active:'פעיל', completed:'הושלם', suspended:'מושהה', endShift:'סיום משמרה', exportOrders:'ייצוא הזמנות (JSON)',
+ customer:'שם הלקוח', customerPh:'אופציונלי', pick:'בחר פריט מהתפריט', pickPh:'בחר פריט',
+ extras:'תוספות (הכל מסומן כברירת מחדל — בטל סימון להוצאה)', addItem:'הוסף להזמנה',
+ itemsInOrder:'פריטים בהזמנה', emptyDraft:'טרם נוספו פריטים', sum:'סה״כ', saveOrder:'שמור הזמנה', clearOrder:'נקה',
+ importCsv:'ייבוא מ-Excel/CSV', exportCsv:'ייצוא התפריט', template:'הורדת תבנית', addTitle:'הוספת פריט חדש',
+ fName:'שם', fType:'סוג', fPrice:'מחיר', fCat:'קטגוריה', fQty:'כמות', addMenu:'הוסף לתפריט',
+ thName:'שם', thType:'סוג', thPrice:'מחיר', thCat:'קטגוריה', thQty:'כמות', thAct:'פעולות',
+ main:'מנה', sub:'תוספת', yes:'כן', no:'לא', cancel:'ביטול', save:'שמור', edit:'עריכה',
+ linked:'תוספות המקושרות למנה', out:'אזל', del:'מחק', remove:'הסר', restore:'החזר לתור',
+ delivered:'נמסר', suspend:'השהה', without:'ללא', empty:'אין הזמנות',
+ created:'חדש',
+ sureStatus:'לשנות את הסטטוס ל', sureDelivered:'האם ההזמנה נמסרה ללקוח?',
+ sureSuspend:'האם להשהות הזמנה זו (הלקוח ביטל)?', sureRestore:'להחזיר את ההזמנה לסוף התור?',
+ sureDelete:'האם למחוק לצמיתות?', sureOut:'האם הפריט אזל מהמלאי?',
+ sureSave:'לשמור את ההזמנה?', sureClear:'לנקות את ההזמנה הנוכחית?', sureRemoveDraft:'להסיר פריט זה מההזמנה?',
+ sureAddMenu:'להוסיף פריט זה לתפריט?', sureEditSave:'לשמור את השינויים?',
+ sureImport:'לייבא את הקובץ? פריטים קיימים עם אותו שם יעודכנו.', sureEndShift:'האם אתה בטוח שסיימת את המשמרה?',
+ sureSend:'לשלוח את דוח המשמרה לגיליון?', needName:'הזן שם פריט',
+ shiftTitle:'דוח משמרה', shiftFrom:'מ-', shiftTo:'עד', orders:'מספר הזמנות שהושלמו', shiftTotal:'סך המשמרה',
+ notes:'הערות (אופציונלי)', sendSheet:'שליחה לגיליון', csvBackup:'גיבוי CSV',
+ alreadySent:'משמרה זו כבר נשלחה בעבר — ודא לפני שליחה נוספת.', sending:'שולח...',
+ sent:'נשלח בהצלחה. סה״כ', sendFailed:'השליחה נכשלה', notConfigured:'השרת לא הוגדר עדיין. השתמש בגיבוי.'
+}
+};
+
+let lang = 'ar', menu = [], orders = [], draft = [], tab = 'active', pendingAction = null, editingId = null, nextId = 1;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const t = (k) => (T[lang][k] ?? T.ar[k] ?? k);
+const money = (n) => `${Math.round(Number(n || 0) * 100) / 100} ₪`;
+const ms = (v) => new Date(v).getTime();
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fmtTime = (d) => d.toLocaleString(lang === 'he' ? 'he-IL' : 'ar', { dateStyle: 'short', timeStyle: 'short' });
+const nextMenuId = () => Math.max(0, ...menu.map((m) => m.id)) + 1;
+
+// ---------- storage ----------
+function defaultMenu() {
+  return [
+    { id: 1, name: 'شيش طاووق لفة', type: 'main', price: 85, category: 'مشاوي', qty: 50, subs: [10, 11, 12, 13] },
+    { id: 2, name: 'كباب مشكل', type: 'main', price: 95, category: 'مشاوي', qty: 40, subs: [10, 11, 12, 13] },
+    { id: 3, name: 'حمص', type: 'main', price: 35, category: 'مقبلات', qty: 60, subs: [] },
+    { id: 10, name: 'طماطم', type: 'sub', price: 0, category: 'خضار', qty: 999, subs: [] },
+    { id: 11, name: 'خس', type: 'sub', price: 0, category: 'خضار', qty: 999, subs: [] },
+    { id: 12, name: 'بصل', type: 'sub', price: 0, category: 'خضار', qty: 999, subs: [] },
+    { id: 13, name: 'صلصة طحينة', type: 'sub', price: 0, category: 'صلصات', qty: 999, subs: [] }
+  ];
+}
+function load() {
+  const parse = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  menu = parse(KEY.menu) ?? defaultMenu();
+  orders = parse(KEY.orders) ?? [];
+  orders.forEach((o) => { if (o.status === 'canceled') o.status = 'suspended'; });
+  nextId = Number(localStorage.getItem(KEY.counter)) || Math.max(0, ...orders.map((o) => o.id)) + 1;
+}
+function save() {
+  localStorage.setItem(KEY.menu, JSON.stringify(menu));
+  localStorage.setItem(KEY.orders, JSON.stringify(orders));
+  localStorage.setItem(KEY.counter, String(nextId));
+}
+function commit() { save(); render(); renderPick(); }
+
+// ---------- shift window: 18:00 -> 01:00 ----------
+function shiftWindow(now = new Date()) {
+  const start = new Date(now);
+  start.setHours(SHIFT_START, 0, 0, 0);
+  if (now.getHours() < SHIFT_START) start.setDate(start.getDate() - 1);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  end.setHours(SHIFT_END, 0, 0, 0);
+  return { start, end };
+}
+function shiftOrders() {
+  const { start, end } = shiftWindow();
+  const s = start.getTime(), e = end.getTime();
+  return orders.filter((o) => {
+    if (o.status !== 'completed') return false;
+    const when = ms(o.completedAt || o.createdAt);
+    return when >= s && when < e;
+  });
+}
+
+// ---------- UI basics ----------
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll('[data-ph]').forEach((el) => (el.placeholder = t(el.dataset.ph)));
+  $('lang-ar').classList.toggle('on', l === 'ar');
+  $('lang-he').classList.toggle('on', l === 'he');
+  render();
+  renderPick();
+}
+function show(id) {
+  document.querySelectorAll('.section').forEach((s) => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.id === 'nav-' + id));
+  if (id === 'create') renderPick();
+}
+function setTab(k) { tab = k; render(); }
+function closeModal(id) { $(id).classList.remove('on'); }
+
+function ask(msg, fn) { $('cMsg').textContent = msg; pendingAction = fn; $('confirm').classList.add('on'); }
+function yes() { const fn = pendingAction; pendingAction = null; closeModal('confirm'); if (fn) fn(); }
+function cancelAsk() { pendingAction = null; closeModal('confirm'); }
+
+function download(file, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function csvDownload(file, rows) {
+  const text = '﻿' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  download(file, new Blob([text], { type: 'text/csv;charset=utf-8' }));
+}
+
+// ---------- render ----------
+function render() {
+  renderStats();
+  renderQueue();
+  renderDraft();
+  renderMenu();
+  ['active', 'completed', 'suspended'].forEach((k) => {
+    $('tab-' + k).className = tab === k ? 'b-primary' : 'b-light';
+  });
+}
+
+function renderStats() {
+  const open = orders.filter((o) => STATUSES.includes(o.status));
+  const inShift = shiftOrders();
+  $('s-total').textContent = open.length;
+  $('s-prep').textContent = orders.filter((o) => o.status === 'preparing').length;
+  $('s-ready').textContent = orders.filter((o) => o.status === 'ready').length;
+  $('s-done').textContent = inShift.length;
+  $('s-shift').textContent = money(inShift.reduce((a, o) => a + Number(o.total), 0));
+}
+
+function renderQueue() {
+  const list = orders
+    .filter((o) => (tab === 'active' ? STATUSES.includes(o.status) : o.status === tab))
+    .sort((a, b) => ms(a.queuedAt || a.createdAt) - ms(b.queuedAt || b.createdAt)); // FIFO
+  $('list').innerHTML = list.length
+    ? list.map(card).join('')
+    : `<div class="card empty" style="grid-column:1/-1">${t('empty')}</div>`;
+}
+
+function card(o) {
+  const items = o.items.map((it) => `
+    <div class="it"><b>${esc(it.name)}</b>
+      ${it.without.length ? `<div class="ex">${t('without')}: ${it.without.map(esc).join('، ')}</div>` : ''}
+    </div>`).join('');
+  const time = new Date(ms(o.createdAt)).toLocaleTimeString(lang === 'he' ? 'he-IL' : 'ar', { hour: '2-digit', minute: '2-digit' });
+
+  let actions;
+  if (tab === 'active') {
+    actions = `
+      <div class="sbtns">
+        ${STATUSES.map((s) => `<button class="${o.status === s ? 'on' : ''}" onclick="askStatus(${o.id},'${s}')">${t(s)}</button>`).join('')}
+        <button class="sus" onclick="askSuspend(${o.id})">${t('suspend')}</button>
+      </div>
+      <button class="b-done" onclick="askStatus(${o.id},'completed')">${t('delivered')}</button>`;
+  } else if (tab === 'completed') {
+    actions = `<button class="b-success" onclick="askRestore(${o.id})">${t('restore')}</button>`;
+  } else {
+    actions = `<div class="row">
+      <button class="b-success" style="flex:1" onclick="askRestore(${o.id})">${t('restore')}</button>
+      <button class="b-dark" onclick="askDelete(${o.id})">${t('del')}</button></div>`;
+  }
+
+  return `<div class="order ${o.status}">
+    <div class="oh"><b>#${o.id}</b><span>${esc(o.customerName)}</span><small>${time}</small></div>
+    <div class="ob">${items}</div>
+    <div class="of"><div class="total" style="margin:0">${money(o.total)}</div>${actions}</div>
+  </div>`;
+}
+
+// ---------- order status actions ----------
+function askStatus(id, status) {
+  const msg = status === 'completed' ? t('sureDelivered') : `${t('sureStatus')} "${t(status)}"?`;
+  ask(msg, () => setStatus(id, status));
+}
+function askSuspend(id) { ask(t('sureSuspend'), () => setStatus(id, 'suspended')); }
+function askRestore(id) {
+  ask(t('sureRestore'), () => {
+    const o = orders.find((x) => x.id === id);
+    if (!o) return;
+    o.status = 'created';
+    o.queuedAt = Date.now(); // last place in the queue
+    o.completedAt = null;
+    commit();
+  });
+}
+function askDelete(id) {
+  ask(t('sureDelete'), () => { orders = orders.filter((x) => x.id !== id); commit(); });
+}
+function setStatus(id, status) {
+  const o = orders.find((x) => x.id === id);
+  if (!o) return;
+  o.status = status;
+  if (status === 'ready') o.readyAt = Date.now();
+  if (status === 'completed') o.completedAt = Date.now();
+  commit();
+}
+
+// ---------- order creation ----------
+function renderPick() {
+  const cur = $('pick').value;
+  $('pick').innerHTML = `<option value="">— ${t('pickPh')} —</option>` +
+    menu.filter((m) => m.type === 'main' && m.qty > 0)
+      .map((m) => `<option value="${m.id}">${esc(m.name)} — ${money(m.price)}</option>`).join('');
+  $('pick').value = cur;
+  onPick();
+}
+function onPick() {
+  const m = menu.find((x) => x.id === Number($('pick').value));
+  const subs = m ? menu.filter((x) => m.subs.includes(x.id)) : [];
+  $('subBox').classList.toggle('hide', subs.length === 0);
+  $('subBox').innerHTML = subs.length
+    ? `<div style="font-weight:700;margin-bottom:4px">${t('extras')}</div>` +
+      subs.map((s) => `<label><input type="checkbox" class="subchk" value="${s.id}" checked>${esc(s.name)}</label>`).join('')
+    : '';
+}
+function addDraft() {
+  const m = menu.find((x) => x.id === Number($('pick').value));
+  if (!m) return;
+  const without = [...document.querySelectorAll('.subchk')]
+    .filter((b) => !b.checked)
+    .map((b) => menu.find((x) => x.id === Number(b.value))?.name)
+    .filter(Boolean);
+  draft.push({ id: m.id, name: m.name, price: m.price, without });
+  $('pick').value = '';
+  onPick();
+  renderDraft();
+}
+function renderDraft() {
+  $('draft').innerHTML = draft.length
+    ? draft.map((d, i) => `<div class="draft">
+        <div><b>${esc(d.name)}</b> — ${money(d.price)}
+          ${d.without.length ? `<div class="ex">${t('without')}: ${d.without.map(esc).join('، ')}</div>` : ''}</div>
+        <button class="b-light small" onclick="askRemoveDraft(${i})">${t('remove')}</button></div>`).join('')
+    : `<div class="empty">${t('emptyDraft')}</div>`;
+  $('draftTotal').textContent = money(draft.reduce((a, d) => a + Number(d.price), 0));
+}
+function askRemoveDraft(i) { ask(t('sureRemoveDraft'), () => { draft.splice(i, 1); renderDraft(); }); }
+function askClearDraft() { ask(t('sureClear'), () => { draft = []; renderDraft(); }); }
+function askSaveOrder() {
+  if (!draft.length) return;
+  ask(t('sureSave'), () => {
+    const id = nextId++;
+    const now = Date.now();
+    orders.push({
+      id,
+      customerName: $('cust').value.trim() || `#${id}`,
+      items: draft,
+      total: draft.reduce((a, d) => a + Number(d.price), 0),
+      status: 'created',
+      createdAt: now,
+      queuedAt: now
+    });
+    draft = [];
+    $('cust').value = '';
+    commit();
+    renderDraft();
+  });
+}
+
+// ---------- menu ----------
+function renderMenu() {
+  $('mrows').innerHTML = menu.map((m) => `
+    <tr class="${m.type === 'main' && m.qty === 0 ? 'out' : ''}">
+      <td>${esc(m.name)}</td>
+      <td>${m.type === 'main' ? t('main') : t('sub')}</td>
+      <td>${m.type === 'main' ? money(m.price) : '—'}</td>
+      <td>${esc(m.category)}</td>
+      <td class="row">
+        <button class="b-light small" onclick="askQty(${m.id},-1)">−</button>
+        <b>${m.qty}</b>
+        <button class="b-light small" onclick="askQty(${m.id},1)">+</button>
+      </td>
+      <td class="row">
+        <button class="b-warning small" onclick="openEdit(${m.id})">${t('edit')}</button>
+        ${m.type === 'main' ? `<button class="b-warning small" onclick="askOut(${m.id})">${t('out')}</button>` : ''}
+        <button class="b-dark small" onclick="askDelItem(${m.id})">×</button>
+      </td>
+    </tr>`).join('');
+}
+function askQty(id, d) {
+  const m = menu.find((x) => x.id === id);
+  if (m) { m.qty = Math.max(0, m.qty + d); commit(); }
+}
+function askOut(id) {
+  ask(t('sureOut'), () => { const m = menu.find((x) => x.id === id); if (m) { m.qty = 0; commit(); } });
+}
+function askDelItem(id) {
+  ask(t('sureDelete'), () => {
+    menu = menu.filter((x) => x.id !== id);
+    menu.forEach((x) => (x.subs = x.subs.filter((s) => s !== id)));
+    commit();
+  });
+}
+function askAddMenu() {
+  const name = $('mName').value.trim();
+  if (!name) { alert(t('needName')); return; }
+  ask(t('sureAddMenu'), () => {
+    const type = $('mType').value;
+    menu.push({
+      id: nextMenuId(), name, type,
+      price: type === 'main' ? Number($('mPrice').value) || 0 : 0,
+      category: $('mCat').value.trim(),
+      qty: Number($('mQty').value) || 0,
+      subs: []
+    });
+    $('mName').value = ''; $('mCat').value = ''; $('mPrice').value = 0; $('mQty').value = 50;
+    commit();
+  });
+}
+function openEdit(id) {
+  const m = menu.find((x) => x.id === id);
+  if (!m) return;
+  editingId = id;
+  $('eName').value = m.name;
+  $('ePrice').value = m.price;
+  $('ePrice').disabled = m.type !== 'main';
+  $('eCat').value = m.category;
+  $('eQty').value = m.qty;
+  const subs = m.type === 'main' ? menu.filter((x) => x.type === 'sub') : [];
+  $('eSubs').innerHTML = subs.length
+    ? `<div style="font-weight:700;margin-bottom:4px">${t('linked')}</div>` +
+      subs.map((s) => `<label><input type="checkbox" class="esub" value="${s.id}" ${m.subs.includes(s.id) ? 'checked' : ''}>${esc(s.name)}</label>`).join('')
+    : '';
+  $('edit').classList.add('on');
+}
+function askSaveEdit() {
+  ask(t('sureEditSave'), () => {
+    const m = menu.find((x) => x.id === editingId);
+    if (!m) return;
+    m.name = $('eName').value.trim() || m.name;
+    if (m.type === 'main') {
+      m.price = Number($('ePrice').value) || 0;
+      m.subs = [...document.querySelectorAll('.esub:checked')].map((b) => Number(b.value));
+    }
+    m.category = $('eCat').value.trim();
+    m.qty = Math.max(0, Number($('eQty').value) || 0);
+    closeModal('edit');
+    commit();
+  });
+}
+
+// ---------- CSV import / export ----------
+function parseCsv(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim()));
+}
+function onFile(e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => ask(t('sureImport'), () => importRows(parseCsv(String(reader.result))));
+  reader.readAsText(f);
+}
+function importRows(rows) {
+  // columns: type, name, price, category, qty, subitems (separated by ;)
+  rows.slice(1).forEach((r) => {
+    const [type = '', name = '', price = '', cat = '', qty = '', subsText = ''] = r.map((x) => x.trim());
+    if (!name) return;
+    const kind = /sub/i.test(type) ? 'sub' : 'main';
+    let m = menu.find((x) => x.name === name);
+    if (!m) { m = { id: nextMenuId(), name, type: kind, price: 0, category: '', qty: 0, subs: [] }; menu.push(m); }
+    m.type = kind;
+    m.price = kind === 'main' ? Number(price) || 0 : 0;
+    m.category = cat;
+    m.qty = Number(qty) || 0;
+    if (kind === 'main') {
+      m.subs = subsText.split(';').map((s) => s.trim()).filter(Boolean).map((sn) => {
+        let s = menu.find((x) => x.name === sn && x.type === 'sub');
+        if (!s) { s = { id: nextMenuId(), name: sn, type: 'sub', price: 0, category: '', qty: 999, subs: [] }; menu.push(s); }
+        return s.id;
+      });
+    }
+  });
+  commit();
+}
+function exportMenu() {
+  const nameOf = (id) => menu.find((x) => x.id === id)?.name || '';
+  csvDownload('mrisa_menu.csv', [
+    ['type', 'name', 'price', 'category', 'qty', 'subitems'],
+    ...menu.map((m) => [m.type, m.name, m.price, m.category, m.qty, m.subs.map(nameOf).join(';')])
+  ]);
+}
+function templateCsv() {
+  csvDownload('menu_template.csv', [
+    ['type', 'name', 'price', 'category', 'qty', 'subitems'],
+    ['main', 'مثال: شيش طاووق لفة', 85, 'مشاوي', 50, 'طماطم;خس;صلصة طحينة'],
+    ['sub', 'طماطم', 0, 'خضار', 999, ''],
+    ['sub', 'خس', 0, 'خضار', 999, '']
+  ]);
+}
+function exportJson() {
+  download('mrisa_orders.json', new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' }));
+}
+
+// ---------- end of shift ----------
+function askEndShift() { ask(t('sureEndShift'), openShift); }
+function openShift() {
+  const { start, end } = shiftWindow();
+  const list = shiftOrders();
+  const total = list.reduce((a, o) => a + Number(o.total), 0);
+  const sent = (JSON.parse(localStorage.getItem(KEY.closed)) || []).includes(ymd(start));
+  $('shiftBody').innerHTML = `
+    <p>${t('shiftFrom')}: <b>${fmtTime(start)}</b> — ${t('shiftTo')}: <b>${fmtTime(end)}</b></p>
+    <p style="margin-top:8px">${t('orders')}: <b>${list.length}</b></p>
+    <div class="total">${t('shiftTotal')}: ${money(total)}</div>
+    ${sent ? `<p class="ex">${t('alreadySent')}</p>` : ''}
+    <label>${t('notes')}</label>
+    <textarea id="sNotes" rows="2"></textarea>
+    <div class="row" style="margin-top:14px">
+      <button class="b-success" onclick="askSend()">${t('sendSheet')}</button>
+      <button class="b-light" onclick="exportShiftCsv()">${t('csvBackup')}</button>
+      <button class="b-light" onclick="closeModal('shift')">${t('cancel')}</button>
+    </div>
+    <p id="sStatus" style="margin-top:10px;font-size:14px"></p>`;
+  $('shift').classList.add('on');
+}
+function shiftPayload() {
+  const { start, end } = shiftWindow();
+  return {
+    shiftDate: ymd(start),
+    startedAt: start.toISOString(),
+    endedAt: end.toISOString(),
+    notes: ($('sNotes')?.value || '').slice(0, 500),
+    orders: shiftOrders().map((o) => ({
+      id: o.id, customerName: o.customerName, total: o.total,
+      createdAt: new Date(ms(o.createdAt)).toISOString()
+    }))
+  };
+}
+function askSend() { ask(t('sureSend'), sendShift); }
+async function sendShift() {
+  const status = $('sStatus');
+  if (!CFG.API_BASE_URL) { status.textContent = t('notConfigured'); return; }
+  const payload = shiftPayload();
+  status.textContent = t('sending');
+  try {
+    const res = await fetch(CFG.API_BASE_URL + '/api/shift-report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.status);
+    const closed = JSON.parse(localStorage.getItem(KEY.closed)) || [];
+    if (!closed.includes(payload.shiftDate)) closed.push(payload.shiftDate);
+    localStorage.setItem(KEY.closed, JSON.stringify(closed));
+    status.textContent = `${t('sent')} ${money(data.total)}`;
+  } catch (e) {
+    status.textContent = `${t('sendFailed')}: ${e.message}`;
+  }
+}
+function exportShiftCsv() {
+  const payload = shiftPayload();
+  csvDownload(`shift_${payload.shiftDate}.csv`, [
+    ['shiftDate', 'orderId', 'customer', 'total', 'createdAt'],
+    ...payload.orders.map((o) => [payload.shiftDate, o.id, o.customerName, o.total, o.createdAt])
+  ]);
+}
+
+// ---------- start ----------
+load();
+setLang('ar');
+renderPick();
+// refresh the shift totals every minute so they roll over at 01:00 and 18:00
+setInterval(renderStats, 60000);
+</script>
+</body>
+</html>

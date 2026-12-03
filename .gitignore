@@ -1,0 +1,6 @@
+.env
+.dev.vars
+*.json.key
+dist/
+node_modules/
+.wrangler/

@@ -1,0 +1,7 @@
+# For local Worker testing only (wrangler dev). Copy to ".dev.vars" (git-ignored).
+# Production uses "wrangler secret put" instead, so these values never reach the repo.
+ALLOWED_ORIGIN=http://localhost:8788
+SPREADSHEET_ID=PASTE_SPREADSHEET_ID
+SHIFTS_TAB=Shifts
+ORDERS_TAB=Orders
+GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account","client_email":"...","private_key":"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"}

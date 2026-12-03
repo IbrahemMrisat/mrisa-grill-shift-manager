@@ -1,0 +1,6 @@
+# Worker config. No IDs, emails, keys or URLs live here.
+# All configuration is stored as secrets (see README.md):
+#   ALLOWED_ORIGIN, SPREADSHEET_ID, GOOGLE_SERVICE_ACCOUNT_JSON, SHIFTS_TAB, ORDERS_TAB
+name = "mrisa-grill-shift-api"
+main = "worker/index.js"
+compatibility_date = "2026-01-01"
