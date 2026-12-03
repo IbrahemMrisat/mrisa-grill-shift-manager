@@ -44,21 +44,6 @@ Browser (static site, Cloudflare Pages)  ──HTTPS──>  Cloudflare Worker  
    kept on the device                              checks the origin          Orders tab
 ```
 
-## Where everything lives
-
-| Item | Where | Committed to Git? |
-|---|---|---|
-| Google service-account key (JSON) | Cloudflare secret `GOOGLE_SERVICE_ACCOUNT_JSON` | No |
-| Spreadsheet ID | Cloudflare secret `SPREADSHEET_ID` | No |
-| Allowed website address (CORS) | Cloudflare secret `ALLOWED_ORIGIN` | No |
-| Sheet tab names | Cloudflare secrets `SHIFTS_TAB`, `ORDERS_TAB` (optional) | No |
-| Worker URL for the browser | `.env` → `PUBLIC_API_BASE_URL` | No (`.env` is ignored) |
-| Restaurant name | `.env` → `PUBLIC_RESTAURANT_NAME` | No |
-| Menu, orders, shift data | Browser storage on the device | Not in code |
-
-The website (`public/`) is static and fully public. Anything placed in it can be read
-by anyone, so no keys or IDs go there. Only the Worker (`worker/index.js`) talks to Google,
-and it reads its settings from Cloudflare secrets.
 
 ## Roadmap
 
